@@ -522,7 +522,7 @@
 
   function exportBackup(){
     var data = { app: "مصاريفي", v: 1, exportedAt: new Date().toISOString(), items: state.items };
-    download("مصاريفي-نسخة-" + todayISO() + ".json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+    download("masareefi-backup-" + todayISO() + ".json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
     toast("اتحفظت النسخة");
   }
 
@@ -567,7 +567,7 @@
         return /[",\n]/.test(s) ? '"' + s + '"' : s;
       }).join(",");
     }).join("\r\n");
-    download("مصاريفي-" + todayISO() + ".csv", csv, "text/csv;charset=utf-8");
+    download("masareefi-" + todayISO() + ".csv", csv, "text/csv;charset=utf-8");
     toast("اتصدّر ملف Excel");
   }
 
