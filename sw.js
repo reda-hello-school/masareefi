@@ -1,5 +1,5 @@
 /* مصاريفي — service worker: يخلي التطبيق يفتح أوفلاين بعد أول مرة */
-var CACHE = "masareefi-v1";
+var CACHE = "masareefi-v3";
 var ASSETS = [
   "./",
   "./index.html",
@@ -9,12 +9,15 @@ var ASSETS = [
 ];
 
 self.addEventListener("install", function(event){
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(function(cache){
       return cache.addAll(ASSETS).catch(function(){});
     })
   );
+});
+
+self.addEventListener("message", function(event){
+  if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", function(event){

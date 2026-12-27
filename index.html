@@ -187,6 +187,17 @@
   .err{color:var(--danger);font-size:14px;font-weight:700;margin:-4px 0 10px;display:none}
   .err.show{display:block}
 
+  .updatebar{
+    position:fixed;bottom:0;left:0;right:0;z-index:25;
+    background:var(--accent-dark);color:#fff;
+    padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:12px;justify-content:space-between;
+    font-size:15px;font-weight:700;box-shadow:0 -4px 16px rgba(0,0,0,.15);
+  }
+  .updatebar button{
+    background:#fff;color:var(--accent-dark);border:0;border-radius:12px;
+    padding:9px 14px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;
+  }
   #toast{
     position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);
     background:#1f2421;color:#fff;padding:11px 18px;border-radius:999px;
@@ -285,6 +296,11 @@
   </div>
 </div>
 
+<div class="updatebar" id="updateBar" hidden>
+  <span>في تحديث جديد للتطبيق</span>
+  <button id="updateBtn">تحديث دلوقتي</button>
+</div>
+
 <input type="file" id="fileInput" accept="application/json,.json" hidden>
 <div id="toast"></div>
 
@@ -339,7 +355,7 @@
    "budgetEdit","budgetBar","catRow","searchInput","sortBtn","listTitle","listHint","list","empty",
    "addBtn","overlay","sheetTitle","form","fName","fAmount","fDate","catPick","noteToggle","fNote",
    "errBox","saveBtn","cancelBtn","deleteBtn","xlsxBtn","shareBtn","exportBtn","importBtn","fileInput",
-   "toast","prevMonth","nextMonth","budgetPill"].forEach(function(id){ el[id] = document.getElementById(id); });
+   "toast","prevMonth","nextMonth","budgetPill","updateBar","updateBtn"].forEach(function(id){ el[id] = document.getElementById(id); });
 
   /* ============ تواريخ ============ */
 
@@ -1103,7 +1119,37 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function(){
-      navigator.serviceWorker.register("./sw.js").catch(function(){});
+      navigator.serviceWorker.register("./sw.js").then(function(reg){
+        function offer(worker){
+          if (!worker) return;
+          worker.addEventListener("statechange", function(){
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              el.updateBar.hidden = false;
+            }
+          });
+        }
+        if (reg.waiting && navigator.serviceWorker.controller) el.updateBar.hidden = false;
+        offer(reg.installing);
+        reg.addEventListener("updatefound", function(){ offer(reg.installing); });
+        reg.update().catch(function(){});
+      }).catch(function(){});
+
+      navigator.serviceWorker.addEventListener("controllerchange", function(){
+        if (window.__reloading) return;
+        window.__reloading = true;
+        location.reload();
+      });
+
+      el.updateBtn.addEventListener("click", function(){
+        navigator.serviceWorker.getRegistration().then(function(reg){
+          if (reg && reg.waiting) {
+            reg.waiting.postMessage("SKIP_WAITING");
+            setTimeout(function(){ location.reload(); }, 800);
+          } else {
+            location.reload();
+          }
+        });
+      });
     });
   }
 })();
