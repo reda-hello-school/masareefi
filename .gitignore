@@ -1,4 +1,7 @@
 test.js
+test2.js
 live-test.js
+part*.html
+part*.js
 node_modules
 *.log
